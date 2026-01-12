@@ -42,7 +42,7 @@ def save_new_url(new_url):
 # --- 2. ブラウザ起動関数 (ヘッドレスモード) ---
 def setup_headless_driver():
     options = Options()
-    options.add_argument("--headless") # 画面を表示しない
+    options.add_argument("--headless")
     options.add_argument("--disable-gpu")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
@@ -51,8 +51,18 @@ def setup_headless_driver():
     options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36")
 
     try:
-        service = Service(ChromeDriverManager().install())
-        driver = webdriver.Chrome(service=service, options=options)
+        # Streamlit Cloud環境 (Linux) かどうかの判定
+        # packages.txt で入れた chromium が、通常 /usr/bin/chromium にある
+        if os.path.exists("/usr/bin/chromium"):
+            options.binary_location = "/usr/bin/chromium"
+            service = Service("/usr/bin/chromedriver")
+            driver = webdriver.Chrome(service=service, options=options)
+        else:
+            # ローカル環境 (Macなど)
+            # webdriver_manager を使う
+            service = Service(ChromeDriverManager().install())
+            driver = webdriver.Chrome(service=service, options=options)
+            
         return driver
     except Exception as e:
         st.error(f"Chrome起動エラー: {e}")
