@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+.env
+venv/
+chrome_profiles/
+app_data/
+temp_downloads/
+Downloads/
+saved_urls.json
+page_dump.html
